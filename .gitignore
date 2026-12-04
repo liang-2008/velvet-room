@@ -1,0 +1,38 @@
+# 构建产物
+*.apk
+*.aab
+classes/
+dexout/
+base.apk
+unsigned.apk
+aligned.apk
+sources.txt
+classes.txt
+
+# 签名库：绝不入库
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# 本地配置 / 日志
+local.properties
+build_log*.txt
+*.log
+
+# 编辑器
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# 运行期数据（如果有人不小心拷进来）
+library.json
+pref.json
+order.json
+jm_meta.json
+sites.json
+dl_queue.json
+covers/
+jm/
+eh/
