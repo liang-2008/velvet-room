@@ -91,6 +91,11 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Ks D:\key.jks -KsPass ****
 ```
 
 没有 keystore 或没给口令时，脚本会产出**未签名** APK（能装的前提是先卸载、且系统允许）。
+仓库里的 uild.ps1 是纯 ASCII 的：Windows PowerShell 5.1 会用 OEM 代码页解码没有 BOM 的脚本，
+中文注释在某些代码页下会破坏语法——不写中文最省事。
+
+不想本地装 SDK 的话，推上去之后可以看 **Actions**：.github/workflows/build.yml 会用 runner 自带的
+Android SDK 编一份未签名 APK 挂到 artifact 里。
 
 > **覆盖安装**必须用同一个签名库，否则只能卸载重装（数据在 `/sdcard/天鹅绒房间/`，不会丢）。
 
