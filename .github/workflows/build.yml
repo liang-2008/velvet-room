@@ -19,10 +19,42 @@ jobs:
           java-version: '17'
 
       - name: Build unsigned APK
-        env:
-          AJ: ${{ env.ANDROID_HOME }}/platforms/android-34/android.jar
-          BT: ${{ env.ANDROID_HOME }}/build-tools/34.0.0
+        shell: bash
         run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK" ]; then
+            echo "::error::ANDROID_HOME / ANDROID_SDK_ROOT is empty"
+            exit 1
+          fi
+          echo "SDK=$SDK"
+          javac -version
+          ls "$SDK/platforms" || true
+          ls "$SDK/build-tools" || true
+
+          PLATFORM="$(ls -d "$SDK"/platforms/android-3* 2>/dev/null | sort -V | tail -1 || true)"
+          BUILD_TOOLS="$(ls -d "$SDK"/build-tools/3* 2>/dev/null | sort -V | tail -1 || true)"
+
+          SDKMANAGER="$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1 || true)"
+          if [ -z "$PLATFORM" ] && [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" "platforms;android-34" >/dev/null || true
+            PLATFORM="$(ls -d "$SDK"/platforms/android-34 2>/dev/null || true)"
+          fi
+          if [ -z "$BUILD_TOOLS" ] && [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" "build-tools;34.0.0" >/dev/null || true
+            BUILD_TOOLS="$(ls -d "$SDK"/build-tools/34.0.0 2>/dev/null || true)"
+          fi
+
+          if [ -z "$PLATFORM" ] || [ -z "$BUILD_TOOLS" ]; then
+            echo "::error::missing android platform or build-tools"
+            exit 1
+          fi
+          echo "PLATFORM=$PLATFORM"
+          echo "BUILD_TOOLS=$BUILD_TOOLS"
+
+          export AJ="$PLATFORM/android.jar"
+          export BT="$BUILD_TOOLS"
+
           chmod +x build.sh
           ./build.sh
 
